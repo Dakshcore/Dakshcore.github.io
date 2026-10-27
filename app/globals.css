@@ -1,26 +1,263 @@
 @import "tailwindcss";
 
+/*
+  Concept: the site is a valuation workbook. See DESIGN.md.
+  Grid rule: rows are 24px (--row). Every block starts on a row line and is a whole number of rows tall.
+  Shape rule: radius 0 everywhere.
+  Z-index scale: --z-sel 20 (selection), --z-chrome 40 (top bar, tabs), --z-skip 50 (skip link).
+*/
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --ground: #ffffff;
+  --chrome: #f3f2f1;
+  --chrome-2: #e8e6e4;
+  --ink: #1b1b1b;
+  --muted: #605e5c;
+  --grid: #e1dfdd;
+  --line: #d1d1d1;
+  --accent: #107c41;
+  --accent-ink: #ffffff;
+  --accent-deep: #0c6634;
+  --accent-soft: #e1efe6;
+  --bar: #b9dcc6;
+  --negative: #c50f1f;
+  --input: #1f4fd1;
+  --row: 24px;
+  --gw: 32px;
+  --top: 64px;
+  /* Sheet tabs: thumb height on phones, Excel height on desktop. */
+  --bottom: 44px;
+  --z-sel: 20;
+  --z-chrome: 40;
+  --z-skip: 50;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (min-width: 1024px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --gw: 44px;
+    --top: 96px;
+    --bottom: 36px;
   }
 }
 
+@theme inline {
+  --color-ground: var(--ground);
+  --color-chrome: var(--chrome);
+  --color-chrome-2: var(--chrome-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-grid: var(--grid);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-soft: var(--accent-soft);
+  --color-bar: var(--bar);
+  --color-negative: var(--negative);
+  --color-input: var(--input);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+html {
+  scroll-padding-top: var(--top);
+  scrollbar-color: #c8c6c4 var(--chrome);
+  /* Set here so body keeps its own clip instead of passing it to the viewport. */
+  overflow-x: clip;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: var(--row);
+  font-variant-numeric: tabular-nums;
+  padding-top: var(--top);
+  padding-bottom: var(--bottom);
+  /* Positioned so its clip also catches the absolute selection box at the right edge. */
+  position: relative;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* No one-word last lines in running text. */
+p,
+li {
+  text-wrap: pretty;
+}
+
+a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+/* Component classes sit in a layer so Tailwind utilities can override them. */
+@layer components {
+  /* Display voices. Width is set through the axis so it works whatever font-stretch the face declares. */
+  .wide {
+    font-variation-settings: "wdth" 125;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .semi {
+    font-variation-settings: "wdth" 112;
+  }
+
+  /* A sheet: 4 columns on phones, 12 from 768px, 24px rows, gridlines on the top and left of every cell. */
+  .sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size:
+      calc(100% / 4) 100%,
+      100% var(--row);
+  }
+  @media (min-width: 1024px) {
+    .sheet-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      background-size:
+        calc(100% / 12) 100%,
+        100% var(--row);
+    }
+  }
+
+  /* A filled cell or merged range: white hides the gridlines inside it; its own top and left edges stay
+     ruled. Drawn with an inset shadow so it adds no height and rows stay 24px. */
+  .box {
+    background: var(--ground);
+    box-shadow: inset 1px 1px 0 var(--grid);
+  }
+
+  /* Each sheet after the first starts below a band of chrome grey. */
+  .sheet + .sheet {
+    border-top: var(--row) solid var(--chrome);
+  }
+
+  /* A plain cell: text sits on the row, padded like a spreadsheet cell. */
+  .cell {
+    padding-inline: 6px;
+    min-width: 0;
+  }
+
+  /* Header cells: the grey of the column headers. */
+  .head {
+    background: var(--chrome);
+    box-shadow: inset 1px 1px 0 var(--grid);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* Accounting double rule under a total. */
+  .double {
+    box-shadow:
+      inset 1px 1px 0 var(--grid),
+      inset 0 -1px 0 var(--ink),
+      inset 0 -4px 0 var(--ground),
+      inset 0 -5px 0 var(--ink);
+  }
+
+  /* Excel-style error flag: green triangle in the top-left corner of the cell. */
+  .flag {
+    background: linear-gradient(135deg, var(--accent) 0 7px, transparent 7px);
+  }
+
+  /* Formula bar caret. */
+  .caret {
+    display: inline-block;
+    width: 1px;
+    height: 15px;
+    margin-left: 1px;
+    vertical-align: -2px;
+    background: var(--ink);
+  }
+
+  /* Marching ants around a copied cell. */
+  .ants {
+    background-image:
+      linear-gradient(90deg, var(--accent) 50%, transparent 50%),
+      linear-gradient(90deg, var(--accent) 50%, transparent 50%),
+      linear-gradient(0deg, var(--accent) 50%, transparent 50%),
+      linear-gradient(0deg, var(--accent) 50%, transparent 50%);
+    background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+    background-size:
+      8px 2px,
+      8px 2px,
+      2px 8px,
+      2px 8px;
+    background-position:
+      0 0,
+      0 100%,
+      0 0,
+      100% 0;
+  }
+}
+
+/* Lenis, from lenis/dist/lenis.css. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+input[type="range"] {
+  accent-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .caret {
+    animation: blink 1.06s steps(1) infinite;
+  }
+  .ants {
+    animation: ants 0.5s linear infinite;
+  }
+  /* The name fills down row by row on load, before hydration. */
+  .fill-load {
+    animation: fill-down 0.42s steps(6, end) 0.1s both;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes ants {
+  to {
+    background-position:
+      8px 0,
+      -8px 100%,
+      0 -8px,
+      100% 8px;
+  }
+}
+
+@keyframes fill-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
