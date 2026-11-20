@@ -27,3 +27,8 @@ def test_chat_rate_none_and_scaling():
     assert signals.chat_rate(1.0, 1.0) == 0.5
     assert signals.chat_rate(9.0, 1.0) == 1.0
     assert signals.chat_rate(0.5, None) == 0.25
+
+
+def test_wall_span_maps_media_time_to_clock_time():
+    # 120 s of media that finished recording at clock time 1000
+    assert signals.wall_span(1000.0, 120.0, 30.0, 50.0) == (910.0, 930.0)

@@ -30,3 +30,10 @@ def test_rejects_unknown_host():
 def test_channel_url_from_config_round_trips():
     source = platforms.source_from_config("youtube", "UCabcdefghijklmnopqrstuv")
     assert platforms.parse(source.url).ident == "UCabcdefghijklmnopqrstuv"
+
+
+@pytest.mark.parametrize("platform", ["twitch", "kick"])
+def test_config_source_url_parses_back(platform):
+    source = platforms.source_from_config(platform, "somechannel")
+    parsed = platforms.parse(source.url)
+    assert (parsed.platform, parsed.ident) == (platform, "somechannel")

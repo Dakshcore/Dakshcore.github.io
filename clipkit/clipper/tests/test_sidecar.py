@@ -60,3 +60,14 @@ def test_video_file_must_match():
     data = good()
     data["video_file"] = "other.mp4"
     assert any("video_file" in p for p in validate_sidecar(data))
+
+
+def test_clip_id_is_repeatable_with_a_salt():
+    first = clip_id("youtube", "abc", 61.4, salt="https://youtu.be/abcdefgh")
+    again = clip_id("youtube", "abc", 61.4, salt="https://youtu.be/abcdefgh")
+    other = clip_id("youtube", "abc", 61.4, salt="https://youtu.be/zzzzzzzz")
+    assert first == again
+    assert first != other
+    data = good()
+    data["clip_id"], data["video_file"] = first, f"{first}.mp4"
+    assert validate_sidecar(data) == []

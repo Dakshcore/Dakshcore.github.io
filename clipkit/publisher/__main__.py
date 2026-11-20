@@ -76,8 +76,13 @@ def pass_once(cfg, clock, adapter=None) -> dict:
         return {"uploaded": 0, "skipped": len(skipped), "waiting": len(waiting), "eligible": len(eligible)}
 
     adapter = adapter or _adapter(cfg)
-    done = 0
+    done = held = 0
     for clip in eligible:
+        if done and cfg.min_gap_minutes > 0:
+            # The gap applies between uploads in the same pass too.
+            print(f"  wait   {clip.clip_id}: gap {cfg.min_gap_minutes}m after the last upload")
+            held += 1
+            continue
         print(f"  upload {clip.clip_id}: {clip.title}")
         state.record(data, clip.clip_id, "youtube", status="pending",
                      detail="interrupted during upload; check the channel before retrying")
@@ -94,7 +99,8 @@ def pass_once(cfg, clock, adapter=None) -> dict:
         state.save(data, cfg.state_file)
         done += 1
         print(f"    uploaded {remote}")
-    return {"uploaded": done, "skipped": len(skipped), "waiting": len(waiting), "eligible": len(eligible)}
+    return {"uploaded": done, "skipped": len(skipped), "waiting": len(waiting) + held,
+            "eligible": len(eligible)}
 
 
 def main(argv=None):

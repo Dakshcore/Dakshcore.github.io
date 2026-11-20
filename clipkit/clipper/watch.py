@@ -35,7 +35,7 @@ class Worker(threading.Thread):
         self.clips = self.segments = self.messages = 0
         self.behind = 0.0
         self.note = ""
-        self._segment_start = 0.0
+        self.session = ""
 
     def run(self) -> None:
         folder = self.cfg.work_dir / self.source.slug
@@ -50,6 +50,7 @@ class Worker(threading.Thread):
                 continue
 
             self.note = "live"
+            self.session = time.strftime("%Y%m%d%H%M%S")
             self.reader = chat.start(self.source)
             try:
                 ingest.record_segments(self.source.url, folder, self.cfg.segment_seconds,
@@ -73,17 +74,19 @@ class Worker(threading.Thread):
 
     def _on_segment(self, path: Path) -> None:
         self.segments += 1
-        self._segment_start = time.monotonic()
-        begin = time.monotonic()
+        # The segment has just closed, so this is when its last frame was recorded.
+        media_end = begin = time.monotonic()
         pair = path
-        if self.previous is not None and self.previous.exists():
+        joined = self.previous is not None and self.previous.exists()
+        if joined:
             pair = self._join(self.previous, path)
         load = gpu_load()
         try:
-            span = (self._segment_start, time.monotonic())
+            # A joined pair starts one segment earlier than the newest segment.
+            first = self.segments - (2 if joined else 1)
             made = pipeline.process(pair, self.source.url, self.source.platform, self.cfg,
-                                    offset=(self.segments - 1) * self.cfg.segment_seconds,
-                                    chat=self.reader, chat_span=span)
+                                    offset=first * self.cfg.segment_seconds,
+                                    chat=self.reader, media_end=media_end, session=self.session)
             self.clips += len(made)
         except Exception as exc:
             self.note = f"pass failed: {type(exc).__name__}: {exc}"

@@ -93,3 +93,33 @@ def test_dry_run_builds_no_adapter(folder, cfg, clock, monkeypatch):
     result = main_mod.pass_once(cfg, clock)
     assert result["uploaded"] == 0
     assert result["eligible"] == 1
+
+
+def test_gap_holds_inside_one_pass(folder, cfg, clock):
+    from helpers import FakeAdapter
+    for i in range(3):
+        make_clip(folder, i)
+    cfg.dry_run = False
+    adapter = FakeAdapter()
+    result = main_mod.pass_once(cfg, clock, adapter=adapter)
+    assert len(adapter.calls) == 1
+    assert result["uploaded"] == 1
+    assert result["waiting"] == 2
+
+
+def test_no_gap_uploads_everything_eligible(folder, cfg, clock):
+    from helpers import FakeAdapter
+    for i in range(3):
+        make_clip(folder, i)
+    cfg.dry_run = False
+    cfg.min_gap_minutes = 0
+    adapter = FakeAdapter()
+    main_mod.pass_once(cfg, clock, adapter=adapter)
+    assert len(adapter.calls) == 3
+
+
+def test_default_config_file_is_read(tmp_path, monkeypatch):
+    from publisher import config
+    (tmp_path / "config.yaml").write_text("max_uploads_per_day: 2\n", encoding="utf-8")
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    assert config.load().max_uploads_per_day == 2

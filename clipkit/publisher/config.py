@@ -40,7 +40,11 @@ class Config:
 
 def load(path=None) -> Config:
     data = {}
-    if path is not None:
+    if path is None:
+        default = ROOT / "config.yaml"
+        if default.is_file():
+            data = yaml.safe_load(default.read_text(encoding="utf-8")) or {}
+    else:
         p = Path(path)
         if not p.is_file():
             raise FileNotFoundError(f"config not found: {p}")

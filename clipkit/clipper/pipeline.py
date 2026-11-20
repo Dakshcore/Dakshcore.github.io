@@ -30,7 +30,10 @@ def _rate(windows, cfg) -> None:
 
 
 def process(media: Path, source_url: str, platform: str, cfg, offset: float = 0.0,
-            chat=None, chat_span: tuple | None = None) -> list[dict]:
+            chat=None, media_end: float | None = None, session: str = "") -> list[dict]:
+    """media_end is the clock time (time.monotonic) at which the media stopped
+    recording; it lines chat up with each window. session separates one live
+    recording from the next so their clip ids do not collide."""
     with transcribe.render_lock():
         transcript = transcribe.transcribe(str(media))
     if transcript.is_empty:
@@ -43,12 +46,15 @@ def process(media: Path, source_url: str, platform: str, cfg, offset: float = 0.
 
     audio = signals.Audio.from_path(str(media))
     chat_baseline = chat.baseline_rate() if chat is not None else None
+    use_chat = chat is not None and media_end is not None
+    media_length = edit.duration(media) if use_chat else 0.0
 
     for window in windows:
         window.signals = {
             "loudness": audio.spike(window.start, window.end),
             "chat": signals.chat_rate(
-                chat.rate(*chat_span) if (chat is not None and chat_span) else None,
+                chat.rate(*signals.wall_span(media_end, media_length, window.start, window.end))
+                if use_chat else None,
                 chat_baseline,
             ),
             "text": llm.text_score(window.rated, " ".join(w.text for w in window.words)),
@@ -58,7 +64,7 @@ def process(media: Path, source_url: str, platform: str, cfg, offset: float = 0.
     made = []
     tail = platforms.parse(source_url).tail
     for window in moments.select(windows, cfg, limit=cfg.max_clips_per_pass):
-        cid = output.clip_id(platform, tail, window.start + offset)
+        cid = output.clip_id(platform, tail, window.start + offset, salt=f"{source_url}|{session}")
         if cid in output.existing(cfg.out_dir):
             continue
         final = cfg.out_dir / f"{cid}.mp4"

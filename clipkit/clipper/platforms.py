@@ -72,8 +72,10 @@ def source_from_config(platform: str, ident: str) -> Source:
             url = f"https://www.youtube.com/channel/{ident}"
         else:
             url = f"https://www.youtube.com/@{ident}"
-    elif platform in ("twitch", "kick"):
-        url = f"https://{platform}.tv/{ident}"
+    elif platform == "twitch":
+        url = f"https://twitch.tv/{ident}"
+    elif platform == "kick":
+        url = f"https://kick.com/{ident}"
     else:
         raise ValueError(f"unsupported platform: {platform}")
     return Source(url=url, platform=platform, ident=ident)

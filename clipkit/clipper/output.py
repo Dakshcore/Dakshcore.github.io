@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import secrets
@@ -14,8 +15,14 @@ REQUIRED = {
 }
 
 
-def clip_id(platform: str, tail: str, start: float) -> str:
-    return f"{platform}_{tail}_{int(round(start)):06d}_{secrets.token_hex(3)}"
+def clip_id(platform: str, tail: str, start: float, salt: str | None = None) -> str:
+    """With a salt the id is repeatable, so the same moment is not clipped twice."""
+    second = int(round(start))
+    if salt is None:
+        suffix = secrets.token_hex(3)
+    else:
+        suffix = hashlib.sha256(f"{salt}|{second}".encode("utf-8")).hexdigest()[:6]
+    return f"{platform}_{tail}_{second:06d}_{suffix}"
 
 
 def validate_sidecar(data) -> list[str]:

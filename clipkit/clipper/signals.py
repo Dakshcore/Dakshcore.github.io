@@ -47,6 +47,12 @@ class Audio:
         return float(np.clip((self._db(block) - self.baseline) / 12.0, 0.0, 1.0))
 
 
+def wall_span(media_end: float, media_length: float, start: float, end: float) -> tuple:
+    """Clock times for media seconds start..end, given when the media stopped recording."""
+    origin = media_end - media_length
+    return (origin + start, origin + end)
+
+
 def chat_rate(rate: float | None, baseline: float | None) -> float | None:
     if rate is None:
         return None
