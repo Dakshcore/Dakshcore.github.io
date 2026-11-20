@@ -1,0 +1,34 @@
+# Sources are channels the owner runs, or has explicit permission to clip.
+sources:
+  twitch: []
+  youtube: []
+  kick: []
+
+poll_seconds: 30
+segment_seconds: 60
+raw_retention_hours: 2
+
+weights:
+  loudness: 0.3
+  chat: 0.3
+  text: 0.4
+
+min_score: 0.5
+min_clip_seconds: 15
+max_clip_seconds: 60
+window_min_seconds: 15
+window_max_seconds: 60
+max_clips_per_pass: 1
+dead_air_seconds: 0.5
+
+loudness_lufs: -14
+caption_style: group
+
+facecam_region: null
+
+scorer: clipper.scoring:default_score
+
+llm_backend: local
+ollama_url: http://127.0.0.1:11434
+local_model: llama3.2
+llm_max_candidates: 8

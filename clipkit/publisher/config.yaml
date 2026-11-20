@@ -1,0 +1,11 @@
+dry_run: true
+privacy_status: private
+min_score: 0.5
+max_uploads_per_day: 5
+min_gap_minutes: 60
+retry_failed: false
+poll_seconds: 30
+
+youtube:
+  category_id: "22"
+  api_daily_upload_limit: 100
