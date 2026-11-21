@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# moved to github.com/Dakshcore/clipper; local copies are still run from here
+/clipper/
+/publisher/
