@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Daksh Chaudhary | Finance and Computer Science Projects</title>
-  <meta name="description" content="Finance projects by Daksh Chaudhary: a tool that builds IBBI-format IBC valuation reports, a Titan Company free cash flow DCF and earnings valuation, trading comps against listed Indian jewellers, and an options pricer built from first principles.">
+  <meta name="description" content="Finance projects by Daksh Chaudhary: a study of management guidance across 41 Indian consumer companies, an initiating-coverage report on Senco Gold, a tool that builds IBBI-format IBC valuation reports, a Titan Company free cash flow DCF and earnings valuation, trading comps against listed Indian jewellers, and an options pricer built from first principles.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,6 +18,49 @@
   </header>
 
   <main class="wrap">
+    <section class="card" id="guidance" aria-labelledby="guidance-h">
+      <h2 id="guidance-h">Guidance Credibility Study: Indian Consumer and Retail</h2>
+      <p>Do listed Indian consumer and retail companies deliver what management says on earnings calls, and does a delivery score predict returns? The study extracts forward-looking statements from call transcripts (Q1 FY22 to Q4 FY25), scores them against later reported numbers, and tests a yearly credibility score per company.</p>
+
+      <div class="stats">
+        <div class="stat"><span class="num">6,959</span><span class="lbl">Guidance statements, each with a verbatim quote and page</span></div>
+        <div class="stat"><span class="num">565</span><span class="lbl">Earnings-call transcripts, 41 companies</span></div>
+        <div class="stat"><span class="num">1,107</span><span class="lbl">Statements scored: 151 beat, 427 met, 529 missed</span></div>
+        <div class="stat"><span class="num">&minus;0.030</span><span class="lbl">Rank correlation with 12-month excess return (n=57)</span></div>
+      </div>
+
+      <ul>
+        <li>Result: no relation found. The 95% interval on the correlation with excess return over the Nifty 500 is &minus;0.342 to +0.260. For next-year earnings surprise it is &minus;0.062 (&minus;0.417 to +0.272, n=49).</li>
+        <li>The test design was written down before any price data was downloaded, and the scoring rubric was frozen before scoring.</li>
+        <li>Language-model agents extract quotes, guided ranges and reported outcomes. They do not write verdicts: code computes those, and scripts check that every quote is on the page it cites.</li>
+        <li>Limits: a small sample, a low scored share, uneven scoring depth across companies and a price-index benchmark.</li>
+      </ul>
+
+      <p><a class="btn" href="https://github.com/Dakshcore/guidance-credibility">View on GitHub</a></p>
+      <p class="note">Student research for education only; not investment advice.</p>
+    </section>
+
+    <section class="card" id="senco" aria-labelledby="senco-h">
+      <h2 id="senco-h">Senco Gold: Initiating Coverage</h2>
+      <p>An initiating-coverage report on Senco Gold (NSE: SENCO), built on a Python model of public filings and a guidance-vs-delivery table from 13 earnings calls (Q1 FY24 to Q1 FY27).</p>
+
+      <div class="stats">
+        <div class="stat"><span class="num">Buy</span><span class="lbl">Rating, set 10 Oct 2026</span></div>
+        <div class="stat"><span class="num">&#8377;449</span><span class="lbl">Target price</span></div>
+        <div class="stat"><span class="num">&#8377;317.4</span><span class="lbl">Share price, 1 Oct 2026</span></div>
+        <div class="stat"><span class="num">7.64%</span><span class="lbl">EBITDA margin the price implies (guide 7.5&ndash;7.8%)</span></div>
+      </div>
+
+      <ul>
+        <li>The model rolls FY26 forward to FY31 from one assumptions file per case, with a source for every driver. Bear, base and bull cases come from Senco's FY22&ndash;FY26 history.</li>
+        <li>The target is set on peer multiples, because FY27&ndash;FY31 free cash flow is negative in all three cases. The FCFF DCF is kept for the reverse DCF and a WACC &times; terminal-growth grid.</li>
+        <li>Every figure in the report text is filled from the model run, and a check fails the build on any number that is not.</li>
+      </ul>
+
+      <p><a class="btn" href="https://github.com/Dakshcore/senco-initiation/blob/main/report/build/senco_initiation.pdf">Read the report</a> <a class="btn" href="https://github.com/Dakshcore/senco-initiation">View on GitHub</a></p>
+      <p class="note">Student research for education only; not investment advice.</p>
+    </section>
+
     <section class="card" id="valuer" aria-labelledby="valuer-h">
       <h2 id="valuer-h">Valuation Report Copilot: IBBI-Format IBC Reports</h2>
       <p>A Python tool that turns one Excel workbook into a valuation report for securities and financial assets under the Insolvency and Bankruptcy Code, in the format prescribed by IBBI Circular IBBI/RV/103/2026. Code computes every figure; an optional Claude model drafts only the narrative.</p>
